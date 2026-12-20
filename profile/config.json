@@ -1,0 +1,104 @@
+{
+  "username": "HuyHoangI4t",
+  "name": "HOANG",
+  "role": "IT student at Tay Nguyen University who builds web apps, chatbots and small games",
+  "location": "Dak Lak, Vietnam",
+
+  "photo": "profile/photo.jpg",
+  "photoCrop": { "left": 170, "top": 140, "size": 200 },
+  "photoBackgroundThreshold": 42,
+
+  "about": [
+    { "message": "build Smart_Campus, a TypeScript campus web app", "date": "today" },
+    { "message": "ship rag_chatBot, a RAG chatbot written in PHP", "date": "this week" },
+    { "message": "maintain Quan_Ly_Chi_Tieu and Portfolio in PHP", "date": "last month" },
+    { "message": "init: Bomber-man in C++ and first commits on GitHub", "date": "2024" }
+  ],
+
+  "stack": [
+    "C++",
+    "Java",
+    "PHP",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Laravel",
+    "MySQL",
+    "HTML5",
+    "CSS",
+    "Git",
+    "GitHub",
+    { "name": "VS Code", "icon": "line:code" }
+  ],
+
+  "projects": [
+    {
+      "name": "Smart_Campus",
+      "url": "https://github.com/HuyHoangI4t/Smart_Campus",
+      "description": "A smart campus web application built with TypeScript.",
+      "language": "TypeScript",
+      "tags": ["web", "campus", "typescript"]
+    },
+    {
+      "name": "rag_chatBot",
+      "url": "https://github.com/HuyHoangI4t/rag_chatBot",
+      "description": "A chatbot that answers questions from documents using RAG.",
+      "language": "PHP",
+      "tags": ["ai", "rag", "chatbot"]
+    },
+    {
+      "name": "Quan_Ly_Chi_Tieu",
+      "url": "https://github.com/HuyHoangI4t/Quan_Ly_Chi_Tieu",
+      "description": "A personal expense management web application in PHP.",
+      "language": "PHP",
+      "tags": ["finance", "web", "php"]
+    },
+    {
+      "name": "Bomber-man",
+      "url": "https://github.com/HuyHoangI4t/Bomber-man",
+      "description": "A classic Bomberman style arcade game written in C++.",
+      "language": "C++",
+      "tags": ["game", "cpp", "arcade"]
+    },
+    {
+      "name": "Portfolio",
+      "url": "https://github.com/HuyHoangI4t/Portfolio",
+      "description": "Personal portfolio website built with PHP.",
+      "language": "PHP",
+      "tags": ["portfolio", "web", "php"]
+    },
+    {
+      "name": "HuyHoangI4t",
+      "url": "https://github.com/HuyHoangI4t/HuyHoangI4t",
+      "description": "GitHub profile README powered by animated SVG cards.",
+      "language": "SVG",
+      "tags": ["profile", "svg", "automation"]
+    }
+  ],
+
+  "links": {
+    "instagram": "https://www.instagram.com/h_hoan_g/",
+    "github": "https://github.com/HuyHoangI4t",
+    "linkedin": "https://www.linkedin.com/in/huy-hoangi4t/",
+    "email": "huyhoangpro187@gmail.com"
+  },
+
+  "colors": {
+    "light": {
+      "background": "#FAF8FF",
+      "border": "#E2DAF5",
+      "text": "#1B1330",
+      "secondary": "#665B82",
+      "squares": ["#EFEBF9", "#7EE8FA", "#6C8CFF", "#A855F7", "#F43F5E"],
+      "accents": ["#F43F5E", "#F97316", "#EAB308", "#10B981", "#06B6D4", "#4F46E5", "#9333EA", "#EC4899"]
+    },
+    "dark": {
+      "background": "#0D0A1A",
+      "border": "#282047",
+      "text": "#F8F5FF",
+      "secondary": "#A89EC9",
+      "squares": ["#1C1636", "#0E7490", "#6366F1", "#C026D3", "#FB7185"],
+      "accents": ["#FB7185", "#FB923C", "#FACC15", "#34D399", "#22D3EE", "#818CF8", "#C084FC", "#F472B6"]
+    }
+  }
+}

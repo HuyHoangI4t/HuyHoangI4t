@@ -1,0 +1,26 @@
+{
+  "name": "huyhoangi4t-profile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated SVG cards for my GitHub profile README",
+  "type": "module",
+  "scripts": {
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs",
+    "check": "node profile/check.mjs",
+    "preview": "node profile/preview.mjs",
+    "build": "node profile/fetch.mjs && node profile/render.mjs && node profile/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0",
+    "subset-font": "2.10.0"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "5.12.1"
+  }
+}

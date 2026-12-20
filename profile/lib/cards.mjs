@@ -470,8 +470,7 @@ export function streak(ctx, t) {
   const snakeCss =
     `@keyframes snk{${snakeStops.join('')}}` +
     `.snk{animation:snk ${T}s linear infinite both;opacity:0}` +
-    `.snk-eat{transform-box:fill-box;transform-origin:center}` +
-    `@media (prefers-reduced-motion:reduce){.snake-wrap{display:none!important}}`;
+    `.snk-eat{transform-box:fill-box;transform-origin:center}`;
 
   // Per-square eat keyframes (shared buckets for compact SVG size)
   const eatBuckets = new Set();

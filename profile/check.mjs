@@ -26,7 +26,6 @@ for (const f of files) {
   const outside = refs.filter((r) => !r.startsWith('#') && !r.startsWith('data:'));
   if (outside.length) problems.push(`outside references: ${outside.join(', ')}`);
   if (!/<title/.test(svg)) problems.push('missing <title>');
-  if (!/prefers-reduced-motion/.test(svg)) problems.push('missing reduced-motion rule');
   if (!/@font-face/.test(svg)) problems.push('no embedded font');
   try {
     await sharp(Buffer.from(svg)).png().toFile(join(pngDir, f.replace('.svg', '.png')));

@@ -397,7 +397,7 @@ export function streak(ctx, t) {
   const days = data.calendar.days;
   const { longest, current } = streaks(days);
   const card = new Card({
-    w: FULL, h: 356, theme: t,
+    w: FULL, h: 356, theme: t, T: 14,
     title: 'Contribution streak',
     alt:
       (data.sample ? 'Sample data. ' : '') +
@@ -431,16 +431,83 @@ export function streak(ctx, t) {
   const mapW = cols * cell - (cell - s);
   const gx = Math.round((FULL - mapW) / 2);
   const gy = 186;
-  const pos = (i) => ({ x: gx + Math.floor((i + w0) / 7) * cell, y: gy + ((i + w0) % 7) * cell, col: Math.floor((i + w0) / 7) });
+  const pos = (i) => {
+    const col = Math.floor((i + w0) / 7);
+    const row = (i + w0) % 7;
+    return { x: gx + col * cell, y: gy + row * cell, col, row };
+  };
+
+  // Snake animation timing (pure CSS keyframes, 14s loop, no JS)
+  const T = card.tl.T;
+  const snakeStart = 0.6;
+  const snakeDur = 10.6;
+  const totalSlots = cols * 7;
+  const stepFrac = (row, col) => (row * cols + (row % 2 === 0 ? col : cols - 1 - col)) / Math.max(1, totalSlots - 1);
+
+  // Build exact serpentine CSS keyframes for the snake segments (zig-zag left->right, right->left)
+  const pPct = (sec) => `${r2((sec / T) * 100)}%`;
+  const rowDur = snakeDur / 7;
+  const snakeStops = [];
+  for (let row = 0; row < 7; row++) {
+    const y = r2(gy + row * cell);
+    const xL = r2(gx);
+    const xR = r2(gx + (cols - 1) * cell);
+    const t0 = snakeStart + row * rowDur;
+    const tTurn = t0 + rowDur * 0.90;
+    const tNext = t0 + rowDur;
+    const fromX = row % 2 === 0 ? xL : xR;
+    const toX = row % 2 === 0 ? xR : xL;
+    if (row === 0) snakeStops.push(`0%,${pPct(t0)}{transform:translate(${fromX}px,${y}px);opacity:0}`);
+    if (row === 0) snakeStops.push(`${pPct(t0 + 0.12)}{transform:translate(${fromX}px,${y}px);opacity:1}`);
+    snakeStops.push(`${pPct(tTurn)}{transform:translate(${toX}px,${y}px);opacity:1}`);
+    if (row < 6) {
+      const nextY = r2(gy + (row + 1) * cell);
+      snakeStops.push(`${pPct(tNext)}{transform:translate(${toX}px,${nextY}px);opacity:1}`);
+    } else {
+      snakeStops.push(`${pPct(tTurn + 0.25)},100%{transform:translate(${toX}px,${y}px);opacity:0}`);
+    }
+  }
+  const snakeCss =
+    `@keyframes snk{${snakeStops.join('')}}` +
+    `.snk{animation:snk ${T}s linear infinite both;opacity:0}` +
+    `.snk-eat{transform-box:fill-box;transform-origin:center}` +
+    `@media (prefers-reduced-motion:reduce){.snake-wrap{display:none!important}}`;
+
+  // Per-square eat keyframes (shared buckets for compact SVG size)
+  const eatBuckets = new Set();
+  const eatCls = (sec) => {
+    const q = Math.round(sec * 10) / 10;
+    const id = `e${Math.round(q * 10)}`;
+    if (!eatBuckets.has(id)) {
+      eatBuckets.add(id);
+      const tEat = pPct(Math.max(0.2, q - 0.08));
+      const tGone = pPct(Math.min(T - 2.2, q + 0.16));
+      const tBack0 = pPct(Math.min(T - 1.6, 11.7 + ((q - snakeStart) / snakeDur) * 1.1));
+      const tBack1 = pPct(Math.min(T - 0.4, 12.1 + ((q - snakeStart) / snakeDur) * 1.1));
+      eatStyle.push(
+        `@keyframes ${id}{0%,${tEat}{opacity:1;transform:scale(1)}` +
+          `${tGone},${tBack0}{opacity:0;transform:scale(0.15)}` +
+          `${tBack1},100%{opacity:1;transform:scale(1)}}` +
+          `.${id}{animation:${id} ${T}s ease-out infinite both}`,
+      );
+    }
+    return id;
+  };
+  const eatStyle = [];
 
   let g = '';
   let lastLabel = -9;
   days.forEach((d, i) => {
     const p = pos(i);
-    g += card.sq(p.x, p.y, s, t.sq[d.level ?? 0], { rx: 3, cls: card.cls('pop', 0.35 + (p.col / cols) * 1.4, 0.32) });
+    // Base empty cell stays visible underneath when the snake eats the active square
+    g += card.sq(p.x, p.y, s, t.sq[0], { rx: 3 });
+    if ((d.level ?? 0) > 0) {
+      const eatAt = snakeStart + stepFrac(p.row, p.col) * snakeDur;
+      g += card.sq(p.x, p.y, s, t.sq[d.level], { rx: 3, cls: `snk-eat ${eatCls(eatAt)}` });
+    }
     const dt = new Date(`${d.date}T00:00:00Z`);
     if ((dt.getUTCDate() <= 7 && (i + w0) % 7 === 0) || i === 0) {
-      if (p.col - lastLabel >= 3) {
+      if (p.col - lastLabel >= 2) {
         g += card.text(p.x, gy - 10, monthName(dt.getUTCMonth()), { size: 12, fill: t.muted });
         lastLabel = p.col;
       }
@@ -448,16 +515,47 @@ export function streak(ctx, t) {
   });
   card.push(g);
 
-  // Longest streak lights up one day at a time
+  // Longest streak outline highlights stay subtly crisp
   if (longest.len > 0) {
-    const stepT = Math.min(0.11, 2.8 / longest.len);
     let o = '';
     for (let k = 0; k < longest.len; k++) {
       const p = pos(longest.from + k);
-      o += card.sq(p.x, p.y, s, t.strong, { rx: 3, cls: card.cls('pop', 2.1 + k * stepT, 0.28), extra: ` stroke="${t.text}" stroke-width="1.4"` });
+      const eatAt = snakeStart + stepFrac(p.row, p.col) * snakeDur;
+      o += card.sq(p.x, p.y, s, 'none', {
+        rx: 3,
+        cls: `snk-eat ${eatCls(eatAt)}`,
+        extra: ` stroke="${t.text}" stroke-width="1.4"`,
+      });
     }
     card.push(o);
   }
+
+  // Glowing rainbow snake: head with tiny eyes + 5 tapering body segments
+  const headColor = t.mode === 'light' ? '#10B981' : '#34D399';
+  const bodyColors = [
+    t.accents[4], // cyan
+    t.accents[5], // indigo
+    t.accents[6], // violet
+    t.accents[7], // pink
+    t.accents[0], // coral
+  ];
+  const eyeColor = t.mode === 'light' ? '#064E3B' : '#0D0A1A';
+  let snakeMarkup = `<g class="snake-wrap">`;
+  for (let b = bodyColors.length - 1; b >= 0; b--) {
+    const segS = Math.max(8, s - (b + 1) * 1.4);
+    const off = (s - segS) / 2;
+    const delay = ((b + 1) * 0.085).toFixed(3);
+    snakeMarkup += `<g class="snk" style="animation-delay:${delay}s">` +
+      `<rect x="${r2(off)}" y="${r2(off)}" width="${r2(segS)}" height="${r2(segS)}" rx="${r2(segS * 0.3)}" fill="${bodyColors[b]}"/></g>`;
+  }
+  snakeMarkup += `<g class="snk">` +
+    `<rect x="-1" y="-1" width="${s + 2}" height="${s + 2}" rx="5" fill="${headColor}" stroke="${t.bg}" stroke-width="1.2"/>` +
+    `<rect x="3" y="3.5" width="3" height="3" rx="1" fill="${eyeColor}"/>` +
+    `<rect x="${s - 6}" y="3.5" width="3" height="3" rx="1" fill="${eyeColor}"/>` +
+    `</g></g>`;
+  card.push(snakeMarkup);
+  // Inject snake CSS into card's extra stylesheet hook
+  card.extraCss = (card.extraCss || '') + snakeCss + eatStyle.join('');
 
   // Centered compact legend underneath
   const ly = gy + 7 * cell + 8;

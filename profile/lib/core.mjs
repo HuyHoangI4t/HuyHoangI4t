@@ -239,6 +239,7 @@ export class Card {
     this.fonts = new Fonts();
     this.parts = [];
     this.defs = [];
+    this.extraCss = '';
     this.sample = false;
   }
   push(...s) {
@@ -296,6 +297,7 @@ export class Card {
       fontCss +
       `text{font-family:${FONT_STACK};white-space:pre}` +
       this.tl.css() +
+      this.extraCss +
       '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}';
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" width="${this.w}" height="${this.h}" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-labelledby="title desc">` +
